@@ -9,6 +9,7 @@ import plugin from '../index.mjs';
 import { createBridge } from '../bridge.mjs';
 import { createNativeHost } from './native-host.mjs';
 const coreRoot = process.env.ACTIVERSI_CORE_ROOT || fileURLToPath(new URL('../../../', import.meta.url));
+process.env.ACTIVERSI_BACKEND = 'python';
 async function host(t) {
   const workspace = await fs.mkdtemp(path.join(os.tmpdir(), 'activersi-dsh-test-'));
   t.after(() => fs.rm(workspace, { recursive: true, force: true }));

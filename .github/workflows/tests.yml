@@ -1,6 +1,20 @@
 name: Tests
 on: [push, pull_request]
 jobs:
+  rust:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        rust: ['1.85.0', stable]
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install "${{ matrix.rust }}" --profile minimal --component rustfmt,clippy
+      - run: rustup override set "${{ matrix.rust }}"
+      - run: cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings
+        if: matrix.rust == 'stable'
+      - run: cargo test --locked && cargo build --locked --release
+      - run: python3 scripts/smoke_mcp.py "$PWD/target/release/activersi"
+      - run: '! grep -E ''name = "(rusqlite|libsqlite3-sys|cc|ring)"'' Cargo.lock'
   test:
     runs-on: ubuntu-latest
     strategy:

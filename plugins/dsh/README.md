@@ -6,7 +6,20 @@ The dream loop uses the model already selected in DSH. `activersi_dream` reads t
 
 ## Install
 
-Requires Python 3.10+, Node.js 22.19+, and DeepSeek Harness **0.2.1-rc.5**. Use the `dsh` executable from your official DSH installation.
+Requires Node.js 22.19+ and DeepSeek Harness with compatible Cordis services. With the Rust CLI installed, preview and wire your detected profiles:
+
+```bash
+activersi install --targets dsh --workspace "$HOME/.activersi/workspace" --dry-run
+activersi install --targets dsh --workspace "$HOME/.activersi/workspace"
+```
+
+Restart DSH. The installer places the production plugin entry in each detected profile and backs up its patch before editing it. Existing unmanaged activeRSI entries are preserved. No registry install is required. The npm release artifact is `@tongmd/dsh-plugin-activersi`; registry publishing is separate.
+
+The bridge uses the configured `binary`, `~/.local/bin/activersi`, or the executable on `PATH`. If the Rust binary is absent or the workspace is already using `state.json`, it uses the Python fallback. Set `ACTIVERSI_BACKEND=python` to opt out of Rust for a legacy workspace. An existing redb workspace will not be silently opened in Python.
+
+### Manual overlay / Python fallback
+
+Python fallback requires Python 3.10+ and the local `activersi` Python package. The sample overlay targets DSH 0.2.1-rc.5.
 
 ```bash
 git clone https://github.com/tongmd/activeRSI.git
@@ -22,7 +35,7 @@ Copy [`examples/activersi.patch.yml`](examples/activersi.patch.yml), replace its
 dsh --profile tui --patch /absolute/path/to/activersi.patch.yml
 ```
 
-The overlay loads the source entry directly. There is no published npm release yet. `coreRoot` points to the same checkout so the plugin and Python runtime use the same version. `python` can be the absolute path to a virtualenv's Python executable.
+The overlay loads the source entry directly. `coreRoot` points to the checkout and `python` can be the absolute path to a virtualenv's Python executable.
 
 Use a private workspace outside your source checkout. One configured profile/workspace belongs to one user; all sessions of that profile share it. Give separate users separate profiles and workspace paths.
 
@@ -55,7 +68,7 @@ A workspace change between preparation and proposal submission rejects the stale
 
 Sleep is explicit: the host calls the dream tools at an appropriate idle point. The plugin does not create a timer, scan unrelated conversations, send questions without the host, or automatically accept a candidate. Proposal generation alone is not a measured improvement in the agent.
 
-Cancellation and unload terminate owned Python work and await its exit. Writes are not automatically retried after an interrupted response; inspect status first. Observation text and tool results stay within the configured user's workspace and DSH session, and are supplied to that profile's selected model when the agent uses them.
+Cancellation and unload terminate owned bridge clients and await their exit. The Rust workspace service is shared among clients and may finish a write after the client disconnects. Interrupted writes are not automatically retried; inspect status first. Only supply authorized context to the profile's selected model.
 
 ## Verify
 

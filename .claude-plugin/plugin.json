@@ -1,0 +1,9 @@
+{
+  "name": "active-rsi",
+  "version": "0.3.0",
+  "description": "Evidence-gated continual learning for personal agents",
+  "author": {"name": "Tong Zhang"},
+  "repository": "https://github.com/tongmd/activeRSI",
+  "license": "MIT",
+  "keywords": ["continual-learning", "agent-skills", "mcp"]
+}

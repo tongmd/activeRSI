@@ -1,0 +1,6 @@
+{
+  "name": "tongmd-activersi",
+  "owner": {"name": "Tong Zhang"},
+  "metadata": {"description": "activeRSI personal-agent learning tools"},
+  "plugins": [{"name": "active-rsi", "source": "./", "version": "0.3.0", "description": "Evidence-gated continual learning"}]
+}

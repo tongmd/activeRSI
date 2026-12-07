@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="activeRSI. An evidence-gated continual-learning plugin for personal agents.">
+  <meta property="og:image" content="https://activersi.stonezhang.com/activersi-banner.png">
+  <title>activeRSI — Continual learning for personal agents</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="favicon-96x96.png" sizes="96x96">
+  <link rel="icon" type="image/svg+xml" href="activersi-logo.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <header class="mast frame">
+    <a class="brand" href="./"><img src="activersi-logo.svg" alt="" width="30" height="30">activeRSI</a>
+    <nav aria-label="Sections"><a href="#loop" data-zh="学习循环">The loop</a><a href="#benchmark" data-zh="并发实测">Benchmark</a><a href="#connect" data-zh="接入">Connect</a></nav>
+    <div class="languages" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><span>/</span><button type="button" data-lang="zh" aria-pressed="false">中文</button></div>
+  </header>
+  <main class="frame">
+    <section class="hero">
+      <div class="intro">
+        <p class="label issue" data-zh="发布档案 / V0.3.0">RELEASE NOTES / V0.3.0</p>
+        <h1 data-zh="让 Agent 改进，有据可依。">Let agents learn<br>from evidence.</h1>
+        <p class="lead" data-zh="从真实反馈中发现需求，在独立测试中验证改进，再更新个人 Agent 的运行规则。">Turn real feedback into better instructions for your personal agent. Test each change before it becomes active.</p>
+        <p class="spec" data-zh="本地工作区 · 按需运行 · 支持回滚">LOCAL WORKSPACE · ON DEMAND · REVERSIBLE</p>
+      </div>
+      <div class="connect" id="connect">
+        <p class="label connect-index" data-zh="接入 / 配置指南">CONNECT / SETUP GUIDE</p>
+        <div class="tabs" role="tablist" aria-label="Connect options">
+          <button type="button" id="prompt-tab" role="tab" aria-selected="true" aria-controls="prompt" data-zh="Agent 提示词">Agent prompt</button>
+          <button type="button" id="commands-tab" role="tab" aria-selected="false" aria-controls="commands" tabindex="-1" data-zh="安装命令">Install commands</button>
+        </div>
+        <section id="prompt" role="tabpanel" aria-labelledby="prompt-tab" tabindex="0">
+          <p data-zh="复制并粘贴给你的个人 Agent。">Copy &amp; paste to your personal agent.</p>
+          <pre tabindex="0" data-zh="请帮我接入 activeRSI（https://github.com/tongmd/activeRSI）。阅读仓库中的安装说明和 active-rsi 技能；确认我的 Agent 平台和私有工作区。如果没有二进制文件，从经确认的 v0.3.0 源码使用 cargo install --path crates/activersi --locked 安装。先执行 activersi install --targets 对应平台 --dry-run --workspace 工作区，向我展示预览并征得同意后再修改配置。新工作区执行 activersi init，最后检查 status。未经许可不要同步 Canon 或记录私密数据。">Set up activeRSI (https://github.com/tongmd/activeRSI) for this agent. Read the install guide and active-rsi skill. Confirm my host and private workspace. If needed, install the reviewed v0.3.0 source with cargo install --path crates/activersi --locked. Preview activersi install --targets &lt;host&gt; --dry-run --workspace &lt;dir&gt; and ask before changing settings. Run activersi init for a new workspace, then check status. Do not sync Canon or record private data without permission.</pre>
+          <button type="button" class="copy" data-zh="复制提示词">Copy agent prompt</button>
+        </section>
+        <section id="commands" role="tabpanel" aria-labelledby="commands-tab" tabindex="0" hidden>
+          <p data-zh="先从仓库安装 Rust CLI，再选择平台。">Install the Rust CLI from the repository, then pick your host.</p>
+          <ul class="commands">
+            <li><span>Agent Skills</span><code>npx skills add tongmd/activeRSI</code></li>
+            <li><span>Claude Code</span><code>/plugin marketplace add tongmd/activeRSI<br>/plugin install active-rsi@tongmd-activersi</code></li>
+            <li><span data-zh="本地配置">Local setup</span><code>activersi install --targets all</code></li>
+            <li><span>DeepSeek Harness</span><code>activersi install --targets dsh</code></li>
+          </ul>
+        </section>
+        <p class="hosts">Codex · Claude Code · Antigravity · DeepSeek Harness · OpenCode · Cursor</p>
+        <span class="sr" role="status" id="copy-status"></span>
+      </div>
+    </section>
+    <section class="section" id="loop">
+      <div class="section-head"><p class="label" data-zh="01 / 工作原理">01 / METHOD</p><h2 data-zh="从反馈到新规则">From feedback to a better harness</h2></div>
+      <ol class="ledger">
+        <li><span>01</span><h3 data-zh="唤醒">Wake</h3><p data-zh="记录获准使用的真实反馈。只在问题有价值时才提问。">Record authorized feedback. Ask only questions worth the interruption.</p></li>
+        <li><span>02</span><h3 data-zh="梦境">Dream</h3><p data-zh="从同一快照出发，提出竞争假设和候选规则。">Propose competing explanations and a candidate harness from one snapshot.</p></li>
+        <li><span>03</span><h3 data-zh="评估">Evaluate</h3><p data-zh="用相同预算独立回放留出任务，拒绝退步与安全失败。">Replay held-out tasks independently at equal budgets. Block regressions and safety failures.</p></li>
+        <li><span>04</span><h3 data-zh="启用">Promote</h3><p data-zh="仅启用通过评估的规则，并保留可按哈希验证的回滚版本。">Activate an evaluated change and keep a hash-verified revision for rollback.</p></li>
+      </ol>
+    </section>
+    <section class="section" id="benchmark">
+      <div class="section-head"><p class="label" data-zh="02 / 并发实测">02 / BENCHMARK</p><h2 data-zh="64 个读取线程，16 个写入线程">64 readers. 16 writers.</h2></div>
+      <div class="bench">
+        <div><p data-zh="ArcSwap 提供无锁快照读取；单写入线程将变更批量提交到纯 Rust 的 redb。队列满时显式拒绝，不静默丢弃。">ArcSwap serves lock-free snapshots. One writer batches mutations into pure-Rust redb transactions. A full queue rejects excess work explicitly.</p><code>activersi bench-concurrency</code></div>
+        <div class="results">
+          <table><thead><tr><th scope="col" data-zh="操作">Operation</th><th scope="col" data-zh="每秒">ops/s</th><th scope="col">p50</th><th scope="col">p95</th><th scope="col">p99</th></tr></thead><tbody>
+            <tr><th scope="row" data-zh="快照读取">Snapshot reads</th><td>89,433,777</td><td>0.042</td><td>0.083</td><td>0.125</td></tr>
+            <tr><th scope="row" data-zh="已提交写入">Committed writes</th><td>717</td><td>9,986.459</td><td>26,003.708</td><td>50,916.458</td></tr>
+          </tbody></table>
+          <p class="result-note" data-zh="延迟单位：微秒。Apple M1 Pro · macOS 26.3.1，Rust release，本地混合负载（非 MCP 往返）。验证：零丢失、零重复，708 次拒绝过期快照，12 个版本哈希验证通过。">Latency in µs. Apple M1 Pro · macOS 26.3.1, Rust release build, mixed in-process workload (not MCP round trips). Verified: zero lost or duplicate observations, 708 stale proposals rejected, 12 revision hashes checked.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="frame foot"><span>activeRSI / 0.3.0 / MIT</span><a href="SKILL.md" data-zh="技能文件">Skill file</a><a href="https://github.com/tongmd/activeRSI">GitHub ↗</a></footer>
+</body>
+</html>

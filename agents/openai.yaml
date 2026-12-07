@@ -1,3 +1,4 @@
 interface:
   display_name: "activeRSI"
-  short_description: "Discover user needs and evolve the agent harness"
+  short_description: "Turn real feedback into evaluated agent improvements"
+  default_prompt: "Use $active-rsi to inspect the local learning loop and identify the next evidence-backed step."

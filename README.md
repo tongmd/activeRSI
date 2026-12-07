@@ -2,6 +2,60 @@
 
 Active requirement discovery and recursive self-improvement for personal agents.
 
+![activeRSI v0.3.0](site/activersi-banner.png)
+
+## Install v0.3.0
+
+On macOS or Linux with Rust 1.85+, build from this checkout and initialize a **new**, private workspace:
+
+```sh
+cargo install --path crates/activersi --locked
+export ACTIVERSI_WORKSPACE="$HOME/.activersi/workspace"
+activersi init
+activersi install --targets all --dry-run
+activersi install --targets all
+```
+
+Use `--workspace <dir>` instead of the environment variable if preferred. The installer recognizes `dsh`, `codex`, `claude`, `antigravity`, `opencode`, and `cursor` (or a comma-separated list). It backs up changed files in `~/.activersi/backups/`. Add `--no-mcp` for skill-only configuration outside DSH. Restart your host after configuring it.
+
+| Distribution | Command |
+|---|---|
+| Agent Skills CLI (skill files) | `npx skills add tongmd/activeRSI` |
+| Claude Code | `/plugin marketplace add tongmd/activeRSI` then `/plugin install active-rsi@tongmd-activersi` |
+| DeepSeek Harness | `activersi install --targets dsh` |
+| Any MCP client (stdio) | `activersi --workspace <dir> mcp` |
+| Local MCP client (Streamable HTTP) | `activersi --workspace <dir> mcp --http 127.0.0.1:8765`, then connect to `/mcp` |
+
+Marketplace commands expose the v0.3.0 files after the release is pushed; they do not install the Rust binary. Prefer stdio. The optional HTTP listener is stateless and loopback-only, with no SSE stream or multi-user authentication; do not proxy it onto a network or enable it on a shared machine. Claude's session hint is off by default (`ACTIVERSI_SESSION_HINT=1` enables it).
+
+## Rust workflow
+
+```sh
+activersi observe --kind correction --text 'Put priorities first without dropping tasks.'
+activersi dream --prepare-only > dream.json
+# Ask your host to write proposal.json using the returned snapshot and contract.
+activersi propose < proposal.json
+activersi wake
+activersi status
+```
+
+Use the workflow and report schema in the [active-rsi skill](skills/active-rsi/SKILL.md). For an independent evaluator report, run `activersi gate --cycle <dream-id> --report results.json`, followed by `activersi promote --cycle <dream-id> --report results.json` when eligible and authorized. Pass `--user-approved` only for actual user approval. Restore exact bytes with `activersi rollback --revision <revision-id>`. The MCP equivalents include rollback via `activersi_promote` with only `revision` and the active resource `activersi://harness/active`.
+
+One private socket service per workspace shares the redb writer across independent CLI and MCP processes and exits after five idle minutes. Its bounded queue rejects overload explicitly; if a response is interrupted, inspect status before retrying. ArcSwap publishes committed snapshots without reader locks. The database is authoritative and the service refreshes the `harness/AGENT.md` mirror if needed on restart. Do not edit the mirror directly. Rust and legacy Python workspaces are separate; initialization never overwrites an existing Python workspace.
+
+Canon is opt-in: set `CANON_URL` or pass `--sync-canon` for `http://127.0.0.1:19504`. If needed, use `CANON_TOKEN` or `CANON_TOKEN_FILE`. Only `promote --user-approved --canon-rules <file>` submits separately approved, durable preference rules (`text`, `evidence`, `scope`, optional `project`, `condition`, `rule_id`). Submissions have deterministic idempotency keys. Canon failures never undo the local promotion, and local rollback does not modify Canon.
+
+## Concurrency benchmark
+
+`activersi bench-concurrency`, Apple M1 Pro (8 CPU cores), macOS 26.3.1, release build, 64 reader threads + 16 writer threads × 48 rounds. This is an in-process workspace stress test, not MCP round-trip latency or a benchmark of agent learning quality. Write percentiles include queue/commit time, excluding stale rejections and no-op wakes; read latency samples every 16th snapshot read.
+
+| Operation | ops/s | p50 (µs) | p95 (µs) | p99 (µs) |
+|---|---:|---:|---:|---:|
+| Snapshot reads | 89,433,777 | 0.042 | 0.083 | 0.125 |
+| Committed writes | 717 | 9,986.459 | 26,003.708 | 50,916.458 |
+
+**Verified:** zero lost or duplicate observations, 708 stale proposals rejected, 12 revision hashes checked, and state recovered after reopening redb.
+
 A personal agent should discover what would help its user next. activeRSI gives it a wake–sleep loop: learn from real interactions, dream about unmet needs, test changes to its behavior, and improve the way it discovers requirements in the next cycle.
 
 Consider a user who repeatedly rewrites a daily plan on their phone. They may need a compact layout, clearer priorities, or fewer commitments. The agent forms competing hypotheses and chooses a useful question or reversible trial. During sleep it revisits those outcomes, develops a better planning workflow, and changes how it will recognize similar needs next time.
@@ -25,9 +79,9 @@ The task policy controls how the agent works. The discovery policy controls whic
 
 Use activeRSI directly inside DeepSeek Harness with native tools, `/activersi` commands, and a live operational harness. Dreaming reuses the host's selected model: prepare a requirement-discovery context, generate a proposal, validate it, and ask the user a useful question. Evaluated promotions are loaded on the next turn.
 
-See [plugin setup and commands](plugins/dsh/README.md). The plugin targets DSH 0.2.1-rc.5 and ships with the source checkout.
+See [plugin setup and commands](plugins/dsh/README.md). The plugin targets DSH 0.2.1-rc.5 and falls back to Python when needed.
 
-## Quick start
+## Legacy Python quick start
 
 Python 3.10+ on Linux or macOS. The runtime uses the Python standard library.
 
@@ -117,7 +171,10 @@ The evaluator defines what success means. Use independent task checks, separate 
 
 | Path | Purpose |
 |---|---|
-| `activersi/` | Persistent wake/sleep runtime and CLI |
+| `crates/activersi/` | Rust workspace service, CLI, MCP, installer and benchmark |
+| `activersi/` | Legacy Python wake/sleep runtime and CLI |
+| `skills/active-rsi/` | Canonical Agent Skills distribution |
+| `site/` | Bilingual static showcase and Playwright verification |
 | `examples/` | Adapter and runnable synthetic examples |
 | `scripts/evaluate.py` | Execute baseline and candidate evaluations |
 | `scripts/active_rsi.py` | Hash-bound promotion, revisions, rollback |

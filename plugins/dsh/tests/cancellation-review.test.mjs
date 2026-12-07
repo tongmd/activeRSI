@@ -8,6 +8,7 @@ import { createBridge } from '../bridge.mjs';
 import { toolOperations } from '../index.mjs';
 
 const coreRoot = fileURLToPath(new URL('../../../', import.meta.url));
+process.env.ACTIVERSI_BACKEND = 'python';
 
 test('option-looking observation text survives the CLI boundary', async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'activersi-argv-'));
